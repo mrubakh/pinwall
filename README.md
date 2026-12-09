@@ -8,11 +8,34 @@ A map of the places in NYC where you can legally post a flyer (library boards, l
 - **Flyer routes.** A curated set of boards, such as "the 15 best boards in the East Village".
 - **Searchable boards.** OCR text lets people search what's posted, e.g. "guitar lessons near me".
 
-## MVP plan
-1. Add about 200 spots by hand (NYPL, BPL and Queens library branches, laundromats, co-ops, campuses).
-2. Build a map app with add-a-spot, photo upload and "still there?" check-ins.
-3. Add OCR and text search.
-4. Expand one neighborhood at a time, with a contributor leaderboard.
+## What's in the app
+- **A full map on day one:** all 216 NYC public library branches (from NYC Open Data), plus every spot people add.
+- **Clear status for every spot:** allowed, ask first, not allowed, or unconfirmed, and who reported it. Seed spots never show made-up rules.
+- **Freshness:** "checked 3 days ago" and one-tap check-ins (still there, full, gone).
+- **Spot pages:** rules (who approves, size, how long flyers stay up), notes, photos, check-in history, directions.
+- **Add a spot in 20 seconds:** location filled in, big buttons for type and status, optional photo.
+- **Flyer routes:** choose a start and how many boards, get the shortest walking order, open it in Google Maps, tick boards off as you post.
+- **Your Pinwall:** points and levels for spots, rules, photos and check-ins.
+- **Search and filters** by name, neighborhood and type, plus "Near me".
 
-## Stack
-Expo plus a map library, Postgres with PostGIS (Supabase free tier), web hosted free on Vercel. Domain later: pinwall.nyc.
+See [docs/PLAN.md](docs/PLAN.md) for the plan and the challenges that shaped it.
+
+## Run it
+```bash
+npm install
+npx expo start          # scan the QR code with Expo Go
+npx expo start --web    # or open it in a browser
+```
+
+## Shared community data (optional, free)
+By default everything is saved on the device. To share spots and check-ins between people, create a free Supabase project, run [docs/supabase.sql](docs/supabase.sql), and set `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY`.
+
+## Deploy the website for free
+Import the repo into Vercel; `vercel.json` handles the build.
+
+## Known limits
+- Photos stay on the device until a shared backend with file storage is set up.
+- Library posting rules are a general tip until someone confirms them per branch.
+- On Android release builds, the map needs a Google Maps API key in `app.json`. Expo Go works without one.
+
+Data: library locations from NYC Open Data. Web maps © OpenStreetMap contributors, © CARTO.

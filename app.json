@@ -1,0 +1,51 @@
+{
+  "expo": {
+    "name": "Pinwall",
+    "slug": "pinwall",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "nyc.pinwall.app"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#E2483D",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "nyc.pinwall.app"
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "output": "single",
+      "name": "Pinwall",
+      "themeColor": "#FBF6EC",
+      "backgroundColor": "#FBF6EC",
+      "description": "Find where your flyer will actually be seen. A crowdsourced map of NYC public bulletin boards."
+    },
+    "plugins": [
+      "expo-router",
+      "expo-status-bar",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Pinwall uses your location to show boards near you."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Pinwall lets you add photos of bulletin boards.",
+          "cameraPermission": "Pinwall lets you photograph bulletin boards."
+        }
+      ]
+    ],
+    "scheme": "pinwall",
+    "backgroundColor": "#FBF6EC"
+  }
+}
