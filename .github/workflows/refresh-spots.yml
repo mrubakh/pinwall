@@ -1,0 +1,28 @@
+# Refreshes the open-data flyer spots (src/data/spots.json) and commits any change to the branch it ran on.
+# Run it any time from the Actions tab: "Refresh flyer spots" > "Run workflow".
+name: Refresh flyer spots
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/**']
+    paths: ['scripts/fetch-spots.mjs']
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/fetch-spots.mjs
+      - name: Commit if changed
+        run: |
+          git config user.name "Mark Rubakh"
+          git config user.email "33610797+mrubakh@users.noreply.github.com"
+          git add src/data/spots.json
+          git diff --cached --quiet || (git commit -m "Refresh flyer spots from open data" && git push)

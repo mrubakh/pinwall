@@ -1,0 +1,117 @@
+// Builds src/data/spots.json: NYC places where flyers can go, from open data only.
+// Sources: OpenStreetMap (Overpass API, ODbL) and NYC Open Data (Facilities Database).
+// Google Maps data is not used: its terms forbid storing it or showing it on a non-Google map.
+// Run with: node scripts/fetch-spots.mjs
+import { writeFileSync } from 'node:fs';
+
+const OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
+// NYC = OSM relation 175905 (the five boroughs).
+const QUERY = `[out:json][timeout:240];
+area(id:3600175905)->.nyc;
+(
+  nwr["amenity"~"^(community_centre|social_centre|arts_centre)$"](area.nyc);
+  nwr["leisure"="sports_centre"]["operator"~"Parks",i](area.nyc);
+  nwr["shop"="laundry"](area.nyc);
+  nwr["amenity"~"^(university|college)$"]["name"](area.nyc);
+  nwr["information"="board"]["board_type"~"notice|community",i](area.nyc);
+  nwr["amenity"="notice_board"](area.nyc);
+  nwr["shop"~"^(supermarket|greengrocer|convenience)$"]["name"~"co-?op|food coop",i](area.nyc);
+  nwr["amenity"="cafe"][!"brand"][!"brand:wikidata"]["name"](area.nyc);
+);
+out center tags;`;
+
+const ZIP_BORO = (z) => {
+  const p = String(z || '').slice(0, 3);
+  if (['100', '101', '102'].includes(p)) return 'Manhattan';
+  if (p === '103') return 'Staten Island';
+  if (p === '104') return 'Bronx';
+  if (p === '112') return 'Brooklyn';
+  if (['110', '111', '113', '114', '116'].includes(p)) return 'Queens';
+  return undefined;
+};
+const CITY_BORO = { brooklyn: 'Brooklyn', bronx: 'Bronx', 'the bronx': 'Bronx', 'staten island': 'Staten Island', queens: 'Queens', manhattan: 'Manhattan' };
+
+function osmType(t) {
+  if (t.information === 'board' || t.amenity === 'notice_board') return 'street';
+  if (t.shop === 'laundry') return 'laundromat';
+  if (t.amenity === 'university' || t.amenity === 'college') return 'campus';
+  if (t.amenity === 'cafe') return 'cafe';
+  if (t.shop) return 'grocery';
+  return 'community';
+}
+
+async function overpass() {
+  for (const url of OVERPASS) {
+    try {
+      const r = await fetch(url, { method: 'POST', body: new URLSearchParams({ data: QUERY }), headers: { 'User-Agent': 'pinwall-data-refresh' } });
+      if (r.ok) return (await r.json()).elements;
+      console.log('overpass', url, r.status);
+    } catch (e) {
+      console.log('overpass', url, String(e));
+    }
+  }
+  throw new Error('Overpass failed');
+}
+
+const out = [];
+const seen = new Set();
+const round = (n) => Math.round(n * 1e5) / 1e5;
+function push(s) {
+  if (!s.name || !s.lat || !s.lng) return;
+  const k = `${s.name.toLowerCase()}|${s.lat.toFixed(3)}|${s.lng.toFixed(3)}`;
+  if (seen.has(k)) return;
+  seen.add(k);
+  out.push(s);
+}
+const title = (s) => String(s || '').toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase());
+
+const stats = {};
+for (const e of await overpass()) {
+  const t = e.tags || {};
+  const lat = e.lat ?? e.center?.lat;
+  const lng = e.lon ?? e.center?.lon;
+  const type = osmType(t);
+  const name = t.name || (type === 'street' ? 'Community notice board' : undefined);
+  const street = [t['addr:housenumber'], t['addr:street']].filter(Boolean).join(' ');
+  const borough = ZIP_BORO(t['addr:postcode']) || CITY_BORO[(t['addr:city'] || '').toLowerCase()];
+  stats[type] = (stats[type] || 0) + 1;
+  push({
+    id: `osm-${e.type[0]}${e.id}`,
+    name,
+    type,
+    lat: round(lat),
+    lng: round(lng),
+    address: street ? [street, borough].filter(Boolean).join(', ') : undefined,
+    borough,
+    url: t.website || t['contact:website'] || undefined,
+    src: 'osm',
+  });
+}
+
+// NYC Facilities Database: city-run recreation centers and older adult centers.
+try {
+  const where = encodeURIComponent("upper(factype) like '%RECREATION CENTER%' or upper(factype) like '%SENIOR CENTER%' or upper(factype) like '%OLDER ADULT%' or upper(factype) like '%COMMUNITY CENTER%' or upper(factype) like '%NEIGHBORHOOD CENTER%'");
+  const r = await fetch(`https://data.cityofnewyork.us/resource/ji82-xba5.json?$where=${where}&$limit=5000`);
+  const rows = r.ok ? await r.json() : [];
+  console.log('facdb', r.status, rows.length);
+  const types = {};
+  for (const f of rows) {
+    types[f.factype] = (types[f.factype] || 0) + 1;
+    const lat = Number(f.latitude);
+    const lng = Number(f.longitude);
+    if (!lat || !lng) continue;
+    const boro = title(f.boro) || undefined;
+    stats.facdb = (stats.facdb || 0) + 1;
+    push({ id: `nyc-${f.uid || f.facdb_id || `${lat},${lng}`}`, name: title(f.facname), type: 'community', lat: round(lat), lng: round(lng), address: [title(f.address), boro].filter(Boolean).join(', '), borough: boro, src: 'nyc' });
+  }
+  console.log('facdb types', types);
+} catch (e) {
+  console.log('facdb failed', String(e));
+}
+
+out.sort((a, b) => a.id.localeCompare(b.id));
+const rows = out.map((s) => [s.id, s.name, s.type, s.lat, s.lng, s.address ?? '', s.borough ?? '', s.url ?? '', s.src]);
+writeFileSync('src/data/spots.json', JSON.stringify(rows));
+const byType = {};
+for (const s of out) byType[s.type] = (byType[s.type] || 0) + 1;
+console.log('raw', stats, 'kept', out.length, byType);
