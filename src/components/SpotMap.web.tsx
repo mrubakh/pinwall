@@ -18,8 +18,9 @@ export function SpotMap({ spots, selectedId, onSelect, user, focus, route, onMov
   useEffect(() => {
     if (!el.current || map.current) return;
     const m = L.map(el.current, { zoomControl: false, attributionControl: true }).setView([40.7306, -73.9352], 11);
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-      attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
+    // Free OpenStreetMap tiles (CARTO's free basemaps now need an API key).
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
       maxZoom: 19,
     }).addTo(m);
     L.control.zoom({ position: 'bottomright' }).addTo(m);

@@ -40,4 +40,4 @@ Import the repo into Vercel; `vercel.json` handles the build.
 - Library posting rules are a general tip until someone confirms them per branch.
 - On Android release builds, the map needs a Google Maps API key in `app.json`. Expo Go works without one.
 
-Data: library locations from NYC Open Data. Web maps © OpenStreetMap contributors, © CARTO.
+Data: library locations from NYC Open Data. Web maps © OpenStreetMap contributors (standard OSM tiles).

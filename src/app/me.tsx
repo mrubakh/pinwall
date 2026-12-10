@@ -66,7 +66,7 @@ export default function Me() {
         <Card style={{ marginTop: 14 }}>
           <Text style={type.h2}>Where the data comes from</Text>
           <Text style={[type.dim, { marginTop: 8 }]}>
-            Library locations come from NYC Open Data. Everything else is added by people like you. {remote.enabled ? 'Your updates are shared with the community.' : 'Your updates are saved on this device.'} Maps © OpenStreetMap contributors and CARTO on the web.
+            Library locations come from NYC Open Data. Everything else is added by people like you. {remote.enabled ? 'Your updates are shared with the community.' : 'Your updates are saved on this device.'} Maps © OpenStreetMap contributors.
           </Text>
         </Card>
         <Text style={[type.dim, { marginTop: 16, fontSize: 13, textAlign: 'center' }]}>Always follow posting rules. Flyers on lampposts and street furniture can be fined in NYC.</Text>
