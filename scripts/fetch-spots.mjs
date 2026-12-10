@@ -4,7 +4,7 @@
 // Run with: node scripts/fetch-spots.mjs
 import { writeFileSync } from 'node:fs';
 
-const OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
+const OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter'];
 // NYC = OSM relation 175905 (the five boroughs).
 const QUERY = `[out:json][timeout:240];
 area(id:3600175905)->.nyc;
@@ -41,14 +41,18 @@ function osmType(t) {
 }
 
 async function overpass() {
-  for (const url of OVERPASS) {
-    try {
-      const r = await fetch(url, { method: 'POST', body: new URLSearchParams({ data: QUERY }), headers: { 'User-Agent': 'pinwall-data-refresh' } });
-      if (r.ok) return (await r.json()).elements;
-      console.log('overpass', url, r.status);
-    } catch (e) {
-      console.log('overpass', url, String(e));
+  for (let round = 0; round < 4; round++) {
+    for (const url of OVERPASS) {
+      try {
+        const r = await fetch(url, { method: 'POST', body: new URLSearchParams({ data: QUERY }), headers: { 'User-Agent': 'pinwall-data-refresh' } });
+        const text = await r.text();
+        if (r.ok && text.trimStart().startsWith('{')) return JSON.parse(text).elements;
+        console.log('overpass', url, r.status, text.slice(0, 300).replace(/\s+/g, ' '));
+      } catch (e) {
+        console.log('overpass', url, String(e));
+      }
     }
+    await new Promise((res) => setTimeout(res, 30000 * (round + 1)));
   }
   throw new Error('Overpass failed');
 }
