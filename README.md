@@ -1,5 +1,7 @@
 # Pinwall
 
+**Live:** https://pinwall-chi.vercel.app
+
 A map of the places in NYC where you can legally post a flyer (library boards, laundromats, cafes, campus boards), kept current by the people who use it.
 
 ## What makes it different
