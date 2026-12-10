@@ -134,6 +134,6 @@ function Stat({ value, label }: { value: string; label: string }) {
 
 const styles = StyleSheet.create({
   stop: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: colors.line },
-  check: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.ink, borderWidth: 2, borderColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
+  check: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.ink, borderWidth: 2, borderColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
   footer: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingTop: 12, backgroundColor: 'rgba(251,246,236,0.97)', borderTopWidth: 1, borderTopColor: colors.line, alignItems: 'center', ...shadow, borderRadius: radius.sm },
 });

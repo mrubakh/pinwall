@@ -65,7 +65,7 @@ export function BackButton({ onPress }: { onPress: () => void }) {
 
 const styles = StyleSheet.create({
   btn: { borderRadius: radius.pill, paddingHorizontal: 18, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
-  chip: { paddingVertical: 8, paddingHorizontal: 14, borderRadius: radius.pill, backgroundColor: colors.paper, borderWidth: 1.5, borderColor: colors.line },
+  chip: { paddingVertical: 10, minHeight: 42, justifyContent: 'center', paddingHorizontal: 15, borderRadius: radius.pill, backgroundColor: colors.paper, borderWidth: 1.5, borderColor: colors.line },
   pill: { flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: radius.pill, alignSelf: 'flex-start' },
   card: { backgroundColor: colors.paper, borderRadius: radius.lg, padding: 16, ...shadow },
   back: { width: 42, height: 42, borderRadius: 21, backgroundColor: colors.paper, alignItems: 'center', justifyContent: 'center', ...shadow },

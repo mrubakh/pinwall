@@ -79,7 +79,7 @@ function Mini({ value, label }: { value: number; label: string }) {
   return (
     <View style={{ flex: 1 }}>
       <Text style={{ color: '#fff', fontSize: 22, fontWeight: '900' }}>{value}</Text>
-      <Text style={{ color: '#A99F8E', fontSize: 11, fontWeight: '800', letterSpacing: 1 }}>{label.toUpperCase()}</Text>
+      <Text style={{ color: '#D9D0BF', fontSize: 12, fontWeight: '700' }}>{label}</Text>
     </View>
   );
 }
