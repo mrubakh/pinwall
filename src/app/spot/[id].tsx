@@ -66,6 +66,7 @@ export default function SpotDetail() {
           {spot.name}
         </Text>
         {!!spot.address && <Text style={[type.dim, { marginTop: 4 }]}>{spot.address}</Text>}
+        {!!spot.source && <Text style={[type.dim, { marginTop: 2, fontSize: 12 }]}>Location from {spot.source}</Text>}
 
         <View style={{ flexDirection: 'row', gap: 10, marginTop: 14, flexWrap: 'wrap', alignItems: 'center' }}>
           <StatusPill status={spot.status} big />
@@ -111,7 +112,7 @@ export default function SpotDetail() {
               )}
               <Text style={{ color: colors.inkFaint, fontSize: 12, marginTop: 12 }}>
                 {spot.statusBy === 'seed'
-                  ? 'Not confirmed for this branch yet. Been there? Tap Update.'
+                  ? 'Not confirmed for this spot yet. Been there? Tap Update.'
                   : spot.statusBy === 'you'
                     ? 'Reported by you.'
                     : 'Reported by the community.'}

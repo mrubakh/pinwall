@@ -128,7 +128,7 @@ export default function MapHome() {
           <Card style={{ marginHorizontal: 16 }}>
             <Text style={type.h2}>Find where your flyer will actually be seen.</Text>
             <Text style={[type.dim, { marginTop: 6 }]}>
-              Pinwall maps the public bulletin boards of New York. Tap a pin to see the rules, when it was last checked, and how to get there.
+              Pinwall maps the public bulletin boards of New York. Tap a pin to see the rules, when it was last checked, and how to get there. Lampposts and utility poles are off limits in NYC (fines start at $75 a flyer), so Pinwall only maps real boards.
             </Text>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 12 }}>
               {(['allowed', 'ask', 'no', 'unknown'] as const).map((s) => (

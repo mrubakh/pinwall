@@ -11,7 +11,8 @@ A map of the places in NYC where you can legally post a flyer (library boards, l
 - **Searchable boards.** OCR text lets people search what's posted, e.g. "guitar lessons near me".
 
 ## What's in the app
-- **A full map on day one:** all 216 NYC public library branches (from NYC Open Data), plus every spot people add.
+- **A full map on day one:** about 4,000 NYC spots: all 216 public library branches, senior and NYCHA community centers (NYC Open Data), plus laundromats, independent cafés, community and recreation centers, campuses, food co-ops and notice boards (OpenStreetMap). Every one starts as "unconfirmed" with an honest tip.
+- **No poles.** Posting on lampposts, utility poles and street furniture is illegal in NYC (Admin Code 10-119), so Pinwall never maps them.
 - **Clear status for every spot:** allowed, ask first, not allowed, or unconfirmed, and who reported it. Seed spots never show made-up rules.
 - **Freshness:** "checked 3 days ago" and one-tap check-ins (still there, full, gone).
 - **Spot pages:** rules (who approves, size, how long flyers stay up), notes, photos, check-in history, directions.
@@ -40,7 +41,11 @@ Import the repo into Vercel; `vercel.json` handles the build.
 - Library posting rules are a general tip until someone confirms them per branch.
 - On Android release builds, the map needs a Google Maps API key in `app.json`. Expo Go works without one.
 
-Data: library locations from NYC Open Data. Web maps © OpenStreetMap contributors (standard OSM tiles).
+## Spot data
+`src/data/spots.json` is built by `scripts/fetch-spots.mjs` from OpenStreetMap (Overpass API) and the NYC Facilities Database. To refresh it from your phone: GitHub > Actions > "Refresh flyer spots" > Run workflow. It commits the new file to the branch it ran on.
+Google Maps data is not used: its terms forbid storing Places data or showing it on a non-Google map.
+
+Data: NYC Open Data; © OpenStreetMap contributors (ODbL). Web maps © OpenStreetMap contributors (standard OSM tiles).
 
 ## Phone apps (iPhone and Android)
 Builds run on Expo's servers (EAS), so no Mac build tools are needed.

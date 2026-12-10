@@ -16,6 +16,8 @@ export type Spot = {
   address?: string;
   borough?: string;
   url?: string;
+  /** Where a starting spot's location came from. */
+  source?: string;
   status: Status;
   statusBy: 'seed' | 'you' | 'community';
   rules: Rules;

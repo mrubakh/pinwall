@@ -66,10 +66,10 @@ export default function Me() {
         <Card style={{ marginTop: 14 }}>
           <Text style={type.h2}>Where the data comes from</Text>
           <Text style={[type.dim, { marginTop: 8 }]}>
-            Library locations come from NYC Open Data. Everything else is added by people like you. {remote.enabled ? 'Your updates are shared with the community.' : 'Your updates are saved on this device.'} Maps © OpenStreetMap contributors.
+            Libraries, recreation and older adult centers come from NYC Open Data. Laundromats, cafés, campuses, community centers, co-ops and notice boards come from OpenStreetMap (ODbL), refreshed from the Actions tab. Rules start as unconfirmed until someone checks. Everything else is added by people like you. {remote.enabled ? 'Your updates are shared with the community.' : 'Your updates are saved on this device.'} Maps © OpenStreetMap contributors.
           </Text>
         </Card>
-        <Text style={[type.dim, { marginTop: 16, fontSize: 13, textAlign: 'center' }]}>Always follow posting rules. Flyers on lampposts and street furniture can be fined in NYC.</Text>
+        <Text style={[type.dim, { marginTop: 16, fontSize: 13, textAlign: 'center' }]}>Always follow posting rules. Posting on lampposts, utility poles, trees, mailboxes or bus shelters is illegal in NYC (Admin Code 10-119), with fines of $75 to $150 per flyer for a first offense.</Text>
       </View>
     </ScrollView>
   );
