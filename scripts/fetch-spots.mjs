@@ -2,7 +2,7 @@
 // Sources: OpenStreetMap (Overpass API, ODbL) and NYC Open Data (Facilities Database).
 // Google Maps data is not used: its terms forbid storing it or showing it on a non-Google map.
 // Run with: node scripts/fetch-spots.mjs
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 
 const OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter'];
 // NYC = OSM relation 175905 (the five boroughs).
@@ -11,6 +11,7 @@ area(id:3600175905)->.nyc;
 (
   nwr["amenity"~"^(community_centre|social_centre|arts_centre)$"](area.nyc);
   nwr["leisure"="sports_centre"]["operator"~"Parks",i](area.nyc);
+  nwr["leisure"]["name"~"Recreation Center",i](area.nyc);
   nwr["shop"="laundry"](area.nyc);
   nwr["amenity"~"^(university|college)$"]["name"](area.nyc);
   nwr["information"="board"]["board_type"~"notice|community",i](area.nyc);
@@ -98,19 +99,37 @@ try {
   const r = await fetch(`https://data.cityofnewyork.us/resource/ji82-xba5.json?$where=${where}&$limit=5000`);
   const rows = r.ok ? await r.json() : [];
   console.log('facdb', r.status, rows.length);
-  const types = {};
   for (const f of rows) {
-    types[f.factype] = (types[f.factype] || 0) + 1;
     const lat = Number(f.latitude);
     const lng = Number(f.longitude);
     if (!lat || !lng) continue;
+    const kind = String(f.factype || '').toUpperCase();
+    const sub = kind.replace(/^NYCHA COMMUNITY CENTER( - )?/, '');
+    const isSenior = /SENIOR|SENOR|NORC/.test(kind);
+    // Keep places open to the public: senior centers and NYCHA community centers, not offices, shops or storage.
+    if (kind.startsWith('NYCHA') && sub && !/COMMUNITY CENTER|SENIOR|SENOR|CORNERSTONE|COMPASS|NORC|RECREATION|SPORTS/.test(sub)) continue;
+    let name = title(f.facname).replace(/\bInc\b\.?|\bCorp\b\.?/g, '').replace(/[ ,]+$/, '').trim();
+    if (!/center|centre/i.test(name)) name += isSenior ? ' Senior Center' : ' Community Center';
     const boro = title(f.boro) || undefined;
     stats.facdb = (stats.facdb || 0) + 1;
-    push({ id: `nyc-${f.uid || f.facdb_id || `${lat},${lng}`}`, name: title(f.facname), type: 'community', lat: round(lat), lng: round(lng), address: [title(f.address), boro].filter(Boolean).join(', '), borough: boro, src: 'nyc' });
+    push({ id: `nyc-${f.uid || f.facdb_id || `${lat},${lng}`}`, name, type: 'community', lat: round(lat), lng: round(lng), address: [title(f.address), boro].filter(Boolean).join(', '), borough: boro, src: 'nyc' });
   }
-  console.log('facdb types', types);
 } catch (e) {
   console.log('facdb failed', String(e));
+}
+
+// Fill a missing borough from the nearest library branch (good enough for a label).
+const libs = [...readFileSync('src/data/libraries.ts', 'utf8').matchAll(/"lat": ([\d.-]+),\s*"lng": ([\d.-]+),[\s\S]*?"borough": "([^"]+)"/g)].map((m) => ({ lat: +m[1], lng: +m[2], borough: m[3] }));
+for (const s of out) {
+  if (s.borough || !libs.length) continue;
+  let best = libs[0];
+  let bd = Infinity;
+  for (const l of libs) {
+    const d = (l.lat - s.lat) ** 2 + ((l.lng - s.lng) * 0.76) ** 2;
+    if (d < bd) [bd, best] = [d, l];
+  }
+  s.borough = best.borough;
+  if (s.address && !s.address.includes(s.borough)) s.address += `, ${s.borough}`;
 }
 
 out.sort((a, b) => a.id.localeCompare(b.id));
