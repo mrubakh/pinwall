@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useState } from 'react';
 
 import { SEED_LIBRARIES } from '../data/libraries';
+import OPEN_SPOTS from '../data/spots.json';
 import { remote } from './remote';
 import type { Check, CheckResult, Photo, Rules, Spot, SpotType, Status } from './types';
 
@@ -15,11 +16,27 @@ type Local = {
   onboarded: boolean;
 };
 
-const LIBRARY_TIP =
-  'Most library branches have a community bulletin board near the entrance. Ask staff at the front desk before posting. Some branches only accept flyers for free or nonprofit events.';
+// Honest starting tips per kind of place. Real rules come from people checking the spot.
+const TIPS: Record<SpotType, string> = {
+  library:
+    'Most library branches have a community bulletin board near the entrance. Ask staff at the front desk before posting. Some branches only accept flyers for free or nonprofit events.',
+  community:
+    'Community and recreation centers often have a lobby board for local events. Ask at the front desk, and expect free or nonprofit events to get priority.',
+  laundromat:
+    'Many laundromats have a corkboard by the machines or the door. Ask the attendant or owner before posting.',
+  cafe: 'Independent cafés often keep a community board by the door or the restrooms. Ask the staff first, and buy something.',
+  campus:
+    'Campus boards usually need approval from student life or the building office, and some are students only. Check the school rules before posting.',
+  grocery: 'Food co-ops usually have a member board. Ask at the service desk, some are members only.',
+  street:
+    'This is a mapped public notice board. Check what it is for before posting. Never post on lampposts, utility poles, trees or mailboxes in NYC: it is illegal and fines start at $75 per flyer.',
+  other: 'Ask before posting.',
+};
 
-function seedSpots(): Spot[] {
-  return SEED_LIBRARIES.map((l) => ({
+type OpenRow = [string, string, SpotType, number, number, string, string, string, string];
+
+const SEED: Spot[] = [
+  ...SEED_LIBRARIES.map((l) => ({
     id: l.id,
     name: l.name,
     type: 'library' as SpotType,
@@ -28,14 +45,32 @@ function seedSpots(): Spot[] {
     address: l.address,
     borough: l.borough,
     url: l.url,
-    status: 'unknown' as Status,
-    statusBy: 'seed' as const,
-    rules: { notes: LIBRARY_TIP },
-    checks: [],
-    photos: [],
-    addedBy: 'seed' as const,
-    createdAt: '2026-12-01T00:00:00.000Z',
-  }));
+    source: 'NYC Open Data',
+  })),
+  ...(OPEN_SPOTS as unknown as OpenRow[]).map(([id, name, t, lat, lng, address, borough, url, src]) => ({
+    id,
+    name,
+    type: t,
+    lat,
+    lng,
+    address: address || undefined,
+    borough: borough || undefined,
+    url: url || undefined,
+    source: src === 'nyc' ? 'NYC Open Data' : 'OpenStreetMap',
+  })),
+].map((s) => ({
+  ...s,
+  status: 'unknown' as Status,
+  statusBy: 'seed' as const,
+  rules: { notes: TIPS[s.type] },
+  checks: [],
+  photos: [],
+  addedBy: 'seed' as const,
+  createdAt: '2026-12-01T00:00:00.000Z',
+}));
+
+function seedSpots(): Spot[] {
+  return SEED;
 }
 
 let local: Local = { added: [], overlays: {}, routeDone: {}, onboarded: false };

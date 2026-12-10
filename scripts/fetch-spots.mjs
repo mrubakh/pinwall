@@ -68,7 +68,12 @@ function push(s) {
   seen.add(k);
   out.push(s);
 }
-const title = (s) => String(s || '').toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase());
+const title = (s) =>
+  String(s || '')
+    .toLowerCase()
+    .replace(/\b\w/g, (c) => c.toUpperCase())
+    .replace(/'S\b/g, "'s")
+    .replace(/\b(Ii|Iii|Iv|Vi|Vii|Xvi|Ymca|Ywca|Ymha|Nycha|Hanac|Lihfe)\b/g, (w) => w.toUpperCase());
 
 const stats = {};
 for (const e of await overpass()) {

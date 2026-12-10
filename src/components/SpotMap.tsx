@@ -1,12 +1,14 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet } from 'react-native';
-import MapView, { Marker, Polyline } from 'react-native-maps';
+import MapView, { Marker, Polyline, Region } from 'react-native-maps';
 
 import { STATUS_META } from '../lib/types';
 import { colors } from '../theme';
 import type { SpotMapProps } from './SpotMap.types';
 
 const NYC = { latitude: 40.7306, longitude: -73.9352, latitudeDelta: 0.35, longitudeDelta: 0.35 };
+// Native maps slow down with thousands of pins, so only draw the closest ones on screen.
+const MAX_PINS = 250;
 
 function zoomToDelta(zoom: number) {
   return 360 / Math.pow(2, zoom);
@@ -14,6 +16,17 @@ function zoomToDelta(zoom: number) {
 
 export function SpotMap({ spots, selectedId, onSelect, user, focus, route, onMoveEnd }: SpotMapProps) {
   const ref = useRef<MapView>(null);
+  const [region, setRegion] = useState<Region>(NYC);
+  const shown = useMemo(() => {
+    const inView = spots.filter(
+      (s) =>
+        s.id === selectedId ||
+        (Math.abs(s.lat - region.latitude) < region.latitudeDelta / 1.8 && Math.abs(s.lng - region.longitude) < region.longitudeDelta / 1.8),
+    );
+    if (inView.length <= MAX_PINS) return inView;
+    const d = (s: { lat: number; lng: number }) => (s.lat - region.latitude) ** 2 + (s.lng - region.longitude) ** 2;
+    return inView.sort((a, b) => (a.id === selectedId ? -1 : b.id === selectedId ? 1 : d(a) - d(b))).slice(0, MAX_PINS);
+  }, [spots, region, selectedId]);
   useEffect(() => {
     if (!focus) return;
     const d = zoomToDelta(focus.zoom);
@@ -27,9 +40,12 @@ export function SpotMap({ spots, selectedId, onSelect, user, focus, route, onMov
       initialRegion={NYC}
       showsUserLocation={!!user}
       showsPointsOfInterests={false}
-      onRegionChangeComplete={(r) => onMoveEnd?.({ lat: r.latitude, lng: r.longitude })}
+      onRegionChangeComplete={(r) => {
+        setRegion(r);
+        onMoveEnd?.({ lat: r.latitude, lng: r.longitude });
+      }}
     >
-      {spots.map((s) => (
+      {shown.map((s) => (
         <Marker
           key={s.id}
           coordinate={{ latitude: s.lat, longitude: s.lng }}

@@ -1,7 +1,7 @@
 import 'leaflet/dist/leaflet.css';
 
 import L from 'leaflet';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { STATUS_META } from '../lib/types';
 import { colors } from '../theme';
@@ -14,16 +14,18 @@ export function SpotMap({ spots, selectedId, onSelect, user, focus, route, onMov
   const extras = useRef<L.LayerGroup | null>(null);
   const cb = useRef({ onSelect, onMoveEnd });
   cb.current = { onSelect, onMoveEnd };
+  const [zoom, setZoom] = useState(11);
 
   useEffect(() => {
     if (!el.current || map.current) return;
-    const m = L.map(el.current, { zoomControl: false, attributionControl: true }).setView([40.7306, -73.9352], 11);
+    const m = L.map(el.current, { zoomControl: false, attributionControl: true, preferCanvas: true }).setView([40.7306, -73.9352], 11);
     // Free OpenStreetMap tiles (CARTO's free basemaps now need an API key).
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
       maxZoom: 19,
     }).addTo(m);
     L.control.zoom({ position: 'bottomright' }).addTo(m);
+    m.on('zoomend', () => setZoom(m.getZoom()));
     m.on('moveend', () => {
       const c = m.getCenter();
       cb.current.onMoveEnd?.({ lat: c.lat, lng: c.lng });
@@ -42,13 +44,15 @@ export function SpotMap({ spots, selectedId, onSelect, user, focus, route, onMov
     const g = layer.current;
     if (!g) return;
     g.clearLayers();
+    // Thousands of spots: keep dots small when zoomed out so the city stays readable.
+    const small = zoom < 13;
     for (const s of spots) {
       const sel = s.id === selectedId;
       const unknown = s.status === 'unknown';
       const marker = L.circleMarker([s.lat, s.lng], {
-        radius: sel ? 11 : unknown ? 5.5 : 8,
+        radius: sel ? 11 : unknown ? (small ? 3 : 5.5) : small ? 5 : 8,
         color: unknown && !sel ? colors.ink : '#fff',
-        weight: sel ? 3 : 2,
+        weight: sel ? 3 : small ? 1 : 2,
         fillColor: unknown ? '#FFFFFF' : STATUS_META[s.status].color,
         fillOpacity: 1,
       });
@@ -57,7 +61,7 @@ export function SpotMap({ spots, selectedId, onSelect, user, focus, route, onMov
       marker.addTo(g);
       if (sel) marker.bringToFront();
     }
-  }, [spots, selectedId]);
+  }, [spots, selectedId, zoom < 13]);
 
   useEffect(() => {
     const g = extras.current;
