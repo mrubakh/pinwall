@@ -964,7 +964,7 @@ export const SEED_LIBRARIES: SeedLibrary[] = [
  },
  {
   "id": "lib-brighton-beach-br-closed-for-renovation",
-  "name": "Brighton Beach <br> (Closed for Renovation",
+  "name": "Brighton Beach",
   "lat": 40.576108,
   "lng": -73.966775,
   "address": "16 Brighton First Road, Brooklyn, NY 11235",
@@ -1344,7 +1344,7 @@ export const SEED_LIBRARIES: SeedLibrary[] = [
  },
  {
   "id": "lib-new-utrecht-br-temporary-closed-will-reopen-later-this-summer-2016",
-  "name": "New Utrecht <br> (Temporary Closed, will reopen later this Summer (2016).",
+  "name": "New Utrecht",
   "lat": 40.608009,
   "lng": -74.003377,
   "address": "1743 86th Street, Brooklyn, NY 11214",
@@ -1684,7 +1684,7 @@ export const SEED_LIBRARIES: SeedLibrary[] = [
  },
  {
   "id": "lib-elmhurst-br-temporary-location-due-to-renovations",
-  "name": "Elmhurst <br> (Temporary location due to renovations",
+  "name": "Elmhurst",
   "lat": 40.738303,
   "lng": -73.877974,
   "address": "85-08 51 Avenue, Queens, NY 11373",
@@ -1794,7 +1794,7 @@ export const SEED_LIBRARIES: SeedLibrary[] = [
  },
  {
   "id": "lib-kew-gardens-hills-br-temporary-location",
-  "name": "Kew Gardens Hills <br> (Temporary location",
+  "name": "Kew Gardens Hills",
   "lat": 40.726937,
   "lng": -73.82227,
   "address": "71-34 Main Street, Queens, NY 11367",
@@ -1914,7 +1914,7 @@ export const SEED_LIBRARIES: SeedLibrary[] = [
  },
  {
   "id": "lib-ozone-park-br-closed-for-renovations",
-  "name": "Ozone Park <br> (Closed for renovations",
+  "name": "Ozone Park",
   "lat": 40.680867,
   "lng": -73.846488,
   "address": "92-24 Rockaway Boulevard, Queens, NY 11417",
@@ -1984,7 +1984,7 @@ export const SEED_LIBRARIES: SeedLibrary[] = [
  },
  {
   "id": "lib-queensbridge-br-now-a-family-literacy-center",
-  "name": "Queensbridge <br> Now a Family Literacy Center",
+  "name": "Queensbridge",
   "lat": 40.755074,
   "lng": -73.944241,
   "address": "10-43 41 Avenue, Queens, NY 11101",
@@ -1994,7 +1994,7 @@ export const SEED_LIBRARIES: SeedLibrary[] = [
  },
  {
   "id": "lib-ravenswood-br-now-a-family-literacy-center",
-  "name": "Ravenswood <br> Now a Family Literacy Center",
+  "name": "Ravenswood",
   "lat": 40.76068,
   "lng": -73.936404,
   "address": "35-32 21 Street, Queens, NY 11106",
